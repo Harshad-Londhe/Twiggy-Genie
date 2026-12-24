@@ -92,22 +92,3 @@ The first run scored 35/40. Intent 5 requested ten paneer biryanis in Pune with 
 
 The four remaining failures are 15 and 29 (chicken biryani in Delhi and Pune) and 20 and 34 (desserts in Mumbai and Hyderabad). The seeded cities lack the requested options. Genie declined instead of adding an unrelated dish. These count as missed tasks.
 
-## Deployment and publishing
-
-The included Dockerfile targets a single instance with persistent storage. Docker and hosted deployment were not tested here.
-
-```sh
-docker build -t twiggy-genie .
-docker run --rm -p 8000:8000 -v twiggy-data:/state twiggy-genie
-```
-
-For remote access terminate HTTPS at a reverse proxy, preserve Host and Authorization, disable buffering and set PUBLIC_ORIGIN to the exact external origin without a path. Route both /api and /mcp to the same instance. Mount a writable volume at /state for the container user. PORT defaults to 8000. Set MCP_URL only to a trusted internal endpoint if the loopback port differs. DATABASE defaults to twiggy.db outside Docker. STEP_SECONDS defaults to 20. BASE_URL configures tests and evals. Keep the public token route isolated to a sandbox with simulated orders and rate-limit it at the proxy.
-
-To create a new public repository from an extracted source archive after the brief unlocks, with GitHub CLI authenticated
-
-```sh
-git init -b main
-git add .
-git commit -m "Build Twiggy commerce, MCP tools and Genie"
-gh repo create twiggy-genie --public --source=. --remote=origin --push
-```
