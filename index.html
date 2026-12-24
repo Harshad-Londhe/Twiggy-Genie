@@ -1,0 +1,1502 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Twiggy • Genie</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: #21352c;
+        background: #fcfbf6;
+        font:
+          15px/1.5 Arial,
+          sans-serif;
+        --ink: #203e31;
+        --line: #e4e5dc;
+        --orange: #e95223;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        cursor: pointer;
+        border: 0;
+        background: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        font-weight: 600;
+        padding: 9px 13px;
+        border-radius: 30px;
+        transition: 0.18s;
+      }
+      button:hover {
+        background: #0001;
+        transform: translateY(-1px);
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: wait;
+      }
+      svg {
+        vertical-align: middle;
+        flex-shrink: 0;
+      }
+      header,
+      .row,
+      .between {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .between,
+      header {
+        justify-content: space-between;
+      }
+      header {
+        height: 78px;
+        padding: 0 4%;
+        border-bottom: 1px solid var(--line);
+        background: white;
+      }
+      .brand {
+        font-size: 31px;
+        letter-spacing: -2px;
+        font-weight: 1000;
+        color: var(--orange);
+        display: flex;
+        gap: 7px;
+        align-items: center;
+      }
+      .sep {
+        height: 26px;
+        width: 1px;
+        background: var(--line);
+        margin: 0 8px;
+      }
+      .round {
+        border: 1px solid var(--line);
+        background: white;
+      }
+      #avatar {
+        background: #fae5d9;
+        color: #95451e;
+        width: 40px;
+        height: 40px;
+      }
+      main {
+        height: calc(100dvh - 78px);
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) clamp(340px, 29%, 430px);
+      }
+      section {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        overflow: hidden;
+        padding: 0 6%;
+      }
+      aside {
+        border-left: 1px solid var(--line);
+        background: white;
+        overflow: auto;
+        padding: 30px 8%;
+        display: flex;
+        flex-direction: column;
+      }
+      .scroll {
+        overflow: auto;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+      }
+      #welcome {
+        margin: auto;
+        width: 100%;
+        text-align: center;
+        padding: 24px 0 30px;
+      }
+      .hero {
+        width: 204px;
+        height: 155px;
+      }
+      h1 {
+        font-size: clamp(34px, 4vw, 61px);
+        line-height: 1.1;
+        letter-spacing: -2.5px;
+        margin: 12px 0;
+        font-weight: 700;
+      }
+      em {
+        font-family: Georgia, serif;
+        color: var(--orange);
+        font-weight: 500;
+      }
+      p {
+        margin: 6px 0;
+        color: #6b746d;
+      }
+      h2,
+      h3 {
+        margin: 0;
+        letter-spacing: -0.6px;
+      }
+      h2 {
+        font-size: 22px;
+      }
+      h3 {
+        font-size: 17px;
+      }
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 13px;
+        margin: 38px auto 0;
+        max-width: 780px;
+      }
+      .cards button {
+        border-radius: 19px;
+        display: block;
+        text-align: left;
+        padding: 17px 18px 20px;
+        line-height: 1.35;
+        letter-spacing: -0.25px;
+        font-size: 16px;
+      }
+      .cards button:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 6px 12px #403c3010;
+      }
+      .cards .between {
+        margin-bottom: 14px;
+      }
+      .cards button:nth-child(1) {
+        background: #ffe9da;
+      }
+      .cards button:nth-child(2) {
+        background: #e4efdd;
+      }
+      .cards button:nth-child(3) {
+        background: #fff0c7;
+      }
+      .cards .art {
+        width: 52px;
+        height: 48px;
+      }
+      .cards .arrow {
+        align-self: start;
+      }
+      footer {
+        margin: 0 auto;
+        width: 100%;
+        max-width: 800px;
+        padding: 14px 0 18px;
+        text-align: center;
+      }
+      #compose {
+        border: 1px solid #d9dcd0;
+        padding: 11px 12px 11px 21px;
+        background: white;
+        box-shadow: 0 6px 24px #4d482613;
+        border-radius: 25px;
+        gap: 5px;
+      }
+      #compose:focus-within {
+        border-color: #6f907a;
+      }
+      #compose button[aria-pressed="true"] {
+        background: #fae5d9;
+        color: #95451e;
+      }
+      #voiceStatus:not(:empty) {
+        display: block;
+        margin-top: 6px;
+        color: var(--ink);
+      }
+      #micTools {
+        margin: 10px auto 0;
+        max-width: 550px;
+        gap: 10px;
+        background: #f2f5ee;
+        border: 1px solid #dae3d6;
+        border-radius: 18px;
+        padding: 8px 10px;
+        box-shadow: 0 3px 10px #203e3108;
+      }
+      #micPicker {
+        margin: 0;
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        position: relative;
+        background: white;
+        border-radius: 12px;
+        border: 1px solid #dfe6da;
+        color: var(--ink);
+      }
+      #micPicker:focus-within {
+        outline: 2px solid #60866d;
+      }
+      #micPicker svg {
+        position: absolute;
+        pointer-events: none;
+        left: 9px;
+      }
+      #micPicker svg:last-child {
+        left: auto;
+        right: 8px;
+      }
+      #micSource {
+        margin: 0;
+        appearance: none;
+        background: transparent;
+        border: none;
+        outline: none;
+        cursor: pointer;
+        text-overflow: ellipsis;
+        padding: 10px 26px 10px 32px;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      #micLevel {
+        width: 20%;
+        height: 14px;
+        border-radius: 3px;
+        background: linear-gradient(to right, #317653 var(--level, 0%), #cdd9cc 0);
+        mask-image: repeating-linear-gradient(to right, #000 0 4px, transparent 4px 7px);
+      }
+      #micTest {
+        background: var(--ink);
+        color: white;
+        padding: 10px 13px;
+        font-size: 13px;
+        white-space: nowrap;
+      }
+      #micTest[aria-pressed="true"] {
+        background: #ab3f19;
+      }
+      @media (max-width: 520px) {
+        #micTools { flex-wrap: wrap; gap: 7px; padding: 7px; }
+        #micLevel { order: 3; width: 100%; height: 7px; }
+      }
+      input,
+      select {
+        border: 1px solid #ddd;
+        border-radius: 11px;
+        padding: 11px;
+        width: 100%;
+        min-width: 0;
+        background: #fff;
+      }
+      #compose input {
+        border: none;
+        outline: none;
+        flex: 1;
+        font-size: 16px;
+        padding-left: 0;
+      }
+      .primary {
+        background: var(--ink);
+        color: white;
+      }
+      .primary:hover {
+        background: #335e45;
+      }
+      #send {
+        background: var(--orange);
+        color: white;
+        width: 46px;
+        height: 46px;
+      }
+      small,
+      .tiny {
+        font-size: 13px;
+        color: #707971;
+      }
+      footer small {
+        display: block;
+        margin-top: 14px;
+        font-size: 12px;
+      }
+      .count {
+        background: #f0f2ea;
+        font-size: 13px;
+        padding: 3px 10px;
+        border-radius: 22px;
+      }
+      .empty {
+        text-align: center;
+        margin: auto 0;
+        padding: 50px 0;
+      }
+      .empty p {
+        font-size: 14px;
+        max-width: 215px;
+        margin: 6px auto;
+      }
+      .empty svg {
+        margin-bottom: 16px;
+      }
+      #cart {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+      }
+      .prefs {
+        border: 1px solid var(--line);
+        background: #f8f9f3;
+        border-radius: 18px;
+        padding: 18px;
+      }
+      .tags {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        margin-top: 14px;
+      }
+      .tag {
+        padding: 5px 11px;
+        border: 1px solid #dce3d5;
+        background: #fff;
+        border-radius: 20px;
+        font-size: 13px;
+      }
+      dialog {
+        border: none;
+        border-radius: 24px;
+        width: min(435px, 94%);
+        padding: 26px;
+        max-height: 90dvh;
+        color: inherit;
+      }
+      dialog::backdrop {
+        background: #142b2360;
+      }
+      label {
+        display: block;
+        font-size: 13px;
+        font-weight: bold;
+        margin: 10px 0;
+      }
+      label input,
+      label select {
+        margin-top: 4px;
+        font-weight: 400;
+        font-size: 15px;
+      }
+      #home {
+        margin: 16px 0 0;
+        align-self: flex-start;
+      }
+      #chat {
+        width: 100%;
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 24px 1px;
+      }
+      #chat > button {
+        margin: 6px 8px 0 0;
+      }
+      .bubble {
+        max-width: 85%;
+        width: fit-content;
+        border-radius: 18px 18px 18px 4px;
+        padding: 14px 19px;
+        margin: 10px 0;
+        background: white;
+        border: 1px solid var(--line);
+        overflow-wrap: anywhere;
+      }
+      .mine {
+        margin: 16px 0 20px auto;
+        background: var(--ink);
+        color: white;
+        border-radius: 18px 18px 4px 18px;
+      }
+      .trace {
+        font-size: 13px;
+        color: #657865;
+        margin: 6px 0;
+        cursor: pointer;
+      }
+      .trace div {
+        overflow-wrap: anywhere;
+      }
+      .line {
+        border-bottom: 1px solid var(--line);
+        padding: 18px 0;
+      }
+      .full {
+        width: 100%;
+        margin-top: 12px;
+      }
+      .line button {
+        padding: 4px 10px;
+      }
+      .link {
+        color: #b64419;
+        font-size: 13px;
+        padding: 4px;
+      }
+      .live {
+        background: #e1f1e1;
+        padding: 14px;
+        border-radius: 13px;
+        margin: 15px 0;
+        font-size: 14px;
+      }
+      .mobile,
+      [hidden] {
+        display: none !important;
+      }
+      #error {
+        color: #ac2b08;
+      }
+      .compact {
+        gap: 6px;
+      }
+      @media (max-width: 950px) {
+        section {
+          padding: 0 4%;
+        }
+        .cards button {
+          font-size: 14px;
+          padding: 12px;
+        }
+        .cards {
+          gap: 7px;
+        }
+        .hero {
+          width: 158px;
+          height: 118px;
+        }
+      }
+      @media (max-width: 760px) {
+        main {
+          display: block;
+          height: calc(100dvh - 64px);
+        }
+        section {
+          height: 100%;
+        }
+        header {
+          height: 64px;
+          padding: 0 12px;
+        }
+        .brand {
+          font-size: 25px;
+        }
+        .brand svg {
+          width: 26px;
+        }
+        .desktop,
+        .sep {
+          display: none !important;
+        }
+        .mobile {
+          display: flex !important;
+        }
+        aside {
+          display: none;
+          position: fixed;
+          inset: 64px 0 0;
+          z-index: 5;
+          padding: 20px;
+        }
+        aside.open {
+          display: flex;
+        }
+        header .row {
+          gap: 4px;
+        }
+        header button {
+          padding: 6px;
+          font-size: 13px;
+        }
+        #avatar {
+          width: 32px;
+          height: 32px;
+        }
+        .cards {
+          margin-top: 25px;
+        }
+        .cards button {
+          padding: 11px 8px;
+          font-size: 13px;
+          border-radius: 14px;
+        }
+        .cards .art {
+          width: 40px;
+          height: 40px;
+        }
+        .cards .between {
+          gap: 0;
+        }
+        .cards .arrow {
+          width: 15px;
+        }
+        h1 {
+          letter-spacing: -1.6px;
+        }
+        .hero {
+          width: 168px;
+          height: 126px;
+        }
+        #compose {
+          padding: 7px 7px 7px 13px;
+          border-radius: 21px;
+        }
+        #compose button {
+          padding: 8px;
+        }
+        footer {
+          padding-bottom: 12px;
+        }
+        footer small {
+          font-size: 11px;
+        }
+        #welcome p {
+          font-size: 14px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <svg
+      width="0"
+      height="0"
+      style="position: absolute"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <defs>
+        <symbol id="bowl" viewBox="0 0 220 166">
+          <ellipse cx="112" cy="150" rx="67" ry="7" fill="#e9e6d5" />
+          <g
+            stroke="#21382c"
+            stroke-width="3.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M119 81L177 9M138 85L199 26" stroke-width="7" />
+            <path
+              d="M119 81L177 9M138 85L199 26"
+              stroke="#c58a50"
+              stroke-width="3"
+            />
+            <path d="M84 132v14q27 10 54 0v-14" fill="#e94d1e" />
+            <ellipse cx="110" cy="83" rx="75" ry="18" fill="#ffb185" />
+            <path
+              d="M53 84Q21 48 53 55Q58 19 77 53Q98 30 96 72"
+              fill="#83b75e"
+            />
+            <path d="M63 82L51 60M65 68V50" fill="none" />
+            <g fill="#ffdf79">
+              <path d="M60 87C53 64 92 69 91 54S133 43 137 61Q169 49 174 87Z" />
+              <path
+                d="M76 83Q79 69 103 65T126 82M100 56Q118 49 125 60M95 83Q116 65 133 85M142 69Q156 64 163 81"
+                fill="none"
+              />
+            </g>
+            <path
+              d="M35 82Q110 101 185 82Q177 142 110 142Q45 142 35 82Z"
+              fill="#fa6632"
+            />
+            <path
+              d="M47 96Q52 112 67 119"
+              fill="none"
+              stroke="#ffb690"
+              stroke-width="5"
+            />
+            <path d="M89 106v6M132 106v6" stroke-width="6" />
+            <path d="M103 115q7 10 15 0" fill="none" />
+            <path d="M79 115h4M139 115h4" stroke="#ffba9f" stroke-width="5" />
+            <path
+              d="M77 32C62 19 86 17 76 7M100 31C88 19 110 17 101 5"
+              stroke="#a2ad9a"
+              fill="none"
+            />
+          </g>
+          <path
+            fill="#ed622b"
+            d="M26 18q1 18 15 19-14 1-15 19-2-18-16-19 14-2 16-19M197 99q1 13 12 14-11 2-12 14-2-12-12-14 10-1 12-14"
+          />
+          <path fill="#efad27" d="M131 7l4 10 9 3-9 3-4 10-3-10-10-3 10-3Z" />
+        </symbol>
+        <symbol id="pepper" viewBox="0 0 64 60">
+          <g stroke="#442d22" stroke-width="2.3" stroke-linejoin="round">
+            <path
+              d="M5 48Q29 46 31 21C38 1 65 17 50 36Q34 56 5 48Z"
+              fill="#f3572b"
+            />
+            <path
+              d="M32 19Q36 9 46 12Q49 4 56 3l2 4q-7 1-7 8 6 4 3 12l-7-6-5 4-1-7Z"
+              fill="#679447"
+            />
+          </g>
+          <path
+            d="M35 26Q32 36 24 40"
+            stroke="#ffd5b4"
+            stroke-width="4"
+            stroke-linecap="round"
+            fill="none"
+          />
+        </symbol>
+        <symbol id="greens" viewBox="0 0 64 60">
+          <g stroke="#26452f" stroke-width="2.3">
+            <path
+              d="M12 33Q-2 14 15 16Q20 2 29 16Q40-4 47 15Q64 9 54 33"
+              fill="#85bb58"
+            />
+            <circle cx="26" cy="26" r="9" fill="#ff743e" />
+            <path d="M36 32Q46 12 54 25L49 37" fill="#ffdf87" />
+            <path d="M5 30Q32 35 59 30Q55 53 32 53Q9 53 5 30Z" fill="#fffbed" />
+            <path d="M11 40Q33 45 54 40" stroke="#5f9947" stroke-width="4" />
+          </g>
+        </symbol>
+        <symbol id="sweet" viewBox="0 0 64 60">
+          <g stroke="#502b22" stroke-width="2.3" stroke-linejoin="round">
+            <path d="M7 31L38 13Q53 15 56 26L55 48 8 51Z" fill="#ffb8b3" />
+            <path d="M8 38L55 34V41L8 45Z" fill="#fff6e4" />
+            <path d="M7 31L38 13Q53 15 56 26L7 31Z" fill="#fff4dc" />
+            <circle cx="37" cy="17" r="7" fill="#f24b37" />
+            <path d="M37 11q1-8 10-9" fill="none" />
+          </g>
+        </symbol>
+      </defs>
+    </svg>
+    <header>
+      <div class="row">
+        <div class="brand">
+          <svg width="33" height="36" viewBox="0 0 34 36" fill="currentColor">
+            <path d="M2 2h4v10h3V2h4v10h3V2h4v12q0 6-6 7v12H8V21q-6-2-6-7Z" />
+            <path d="M25 33V21h-3Q21 5 31 2v31Z" /></svg
+          >twiggy
+        </div>
+        <span class="sep"></span><b class="desktop">Genie</b>
+      </div>
+      <div class="row">
+        <button onclick="settings()" id="locationBtn"></button
+        ><button class="mobile round" onclick="toggleCart()" id="bag"></button
+        ><button class="round desktop" id="login" onclick="settings('login')">
+          Log in</button
+        ><button id="avatar" onclick="settings()" aria-label="Profile">
+          G
+        </button>
+      </div>
+    </header>
+    <main>
+      <section>
+        <div class="scroll" id="scroll">
+          <div id="welcome">
+            <svg class="hero"><use href="#bowl" /></svg>
+            <h1>What are you <em>craving?</em></h1>
+            <p>
+              I’m Genie, your food assistant. Tell me your taste, budget or
+              mood.
+            </p>
+            <div class="cards" id="cards"></div>
+          </div>
+          <button type="button" id="home" class="link" hidden>
+            ← Back to suggestions
+          </button>
+          <div id="chat" hidden aria-live="polite"></div>
+        </div>
+        <footer>
+          <form id="compose" class="row">
+            <input
+              id="msg"
+              aria-label="Message Genie"
+              autocomplete="off"
+              maxlength="800"
+              placeholder="Ask Genie for something delicious…"
+              required
+            /><button
+              type="button"
+                id="speaker"
+                aria-pressed="false"
+                title="Read replies aloud"
+            ></button
+            ><button type="button" id="mic" aria-pressed="false" title="Use microphone"></button
+            ><button id="send" aria-label="Send"></button>
+          </form>
+          <div class="row" id="micTools" hidden>
+            <label id="micPicker">
+              <select id="micSource" aria-label="Microphone">
+                <option value="">Default microphone</option>
+              </select>
+            </label>
+            <div id="micLevel" role="meter" aria-label="Microphone input level" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+            <button id="micTest" type="button" aria-pressed="false">Test mic</button>
+          </div>
+          <small id="voiceStatus" role="status"></small>
+          <small
+            >Genie always asks before placing your order. · Demo orders
+            only</small
+          >
+        </footer>
+      </section>
+      <aside>
+        <div class="between">
+          <div class="row">
+            <span id="basket"></span>
+            <h2>Your cart</h2>
+            <span id="count" class="count">0</span>
+          </div>
+          <button class="mobile" onclick="toggleCart()">Close</button
+          ><button
+            class="link desktop"
+            id="clear"
+            onclick="submitText('Clear cart')"
+            hidden
+          >
+            Clear
+          </button>
+        </div>
+        <div id="tracking" hidden class="live"></div>
+        <div id="cart"></div>
+        <div class="prefs">
+          <div class="between">
+            <h3>Your preferences</h3>
+            <button class="link" onclick="settings()">Edit</button>
+          </div>
+          <div class="tags" id="tags"></div>
+        </div>
+      </aside>
+    </main>
+    <dialog id="modal">
+      <form id="account">
+        <div class="between">
+          <h2 id="title"></h2>
+          <button type="button" onclick="modal.close()">✕</button>
+        </div>
+        <div id="credentials">
+          <label>Email<input id="email" type="email" /></label
+          ><label
+            >Password<input
+              id="pwd"
+              type="password"
+              minlength="8"
+              placeholder="At least 8 characters"
+          /></label>
+        </div>
+        <div id="profile">
+          <label
+            >Delivery city<select id="city">
+              <option>Bengaluru</option>
+              <option>Pune</option>
+              <option>Chennai</option>
+              <option>Mumbai</option>
+              <option>Hyderabad</option>
+              <option>Delhi</option>
+            </select></label
+          >
+          <label>Address<input id="address" required maxlength="250" /></label>
+          <div class="row">
+            <label>Latitude<input id="lat" type="number" step="any" /></label
+            ><label>Longitude<input id="lng" type="number" step="any" /></label>
+          </div>
+          <small>Leave coordinates blank for the city centre.</small>
+          <div class="row">
+            <label
+              >Diet<select id="diet">
+                <option value="veg">Vegetarian</option>
+                <option value="nonveg">Non-veg</option>
+                <option value="jain">Jain</option>
+                <option value="eggetarian">Eggetarian</option>
+              </select></label
+            ><label
+              >Default budget (₹)<input
+                id="budget"
+                type="number"
+                min="1"
+                max="100000"
+                required
+            /></label>
+          </div>
+          <label
+            >Allergens, comma separated<input
+              id="allergens"
+              placeholder="Peanut, soy, dairy…" /></label
+          ><small
+            >Supported labels include peanut, tree nut, dairy, egg, gluten, soy
+            and shellfish. Saving resets the cart.</small
+          >
+        </div>
+        <p id="error"></p>
+        <button class="primary full" id="save"></button
+        ><button type="button" id="switcher" class="full"></button>
+      </form>
+    </dialog>
+    <script>
+      const $ = (id) => document.getElementById(id),
+        paths = {
+          pin: "M20 10Q20 16 12 22Q4 16 4 10A8 8 0 1 1 20 10 M15 10A3 3 0 1 1 9 10A3 3 0 1 1 15 10",
+          bag: "M4 7H20L21 21H3Z M8 10V6A4 4 0 0 1 16 6V10",
+          mic: "M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0Z M5 10v2a7 7 0 0 0 14 0v-2M12 19v3",
+          speaker: "M3 9h4l5-4v14l-5-4H3Z M16 8q4 4 0 8M19 5q7 7 0 14",
+          send: "M12 20V4M5 11l7-7 7 7",
+          arrow: "M5 19L19 5M6 5H19V18",
+          down: "M6 9l6 6 6-6",
+        };
+      const icon = (n, w = 20) =>
+        '<svg aria-hidden="true" class="' +
+        n +
+        '" width="' +
+        w +
+        '" height="' +
+        w +
+        '" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="' +
+        paths[n] +
+        '"/></svg>';
+      for (let n of ["mic", "speaker", "send", "basket"])
+        $(n).innerHTML = icon(n == "basket" ? "bag" : n, 22);
+      function el(parent, tag, cls, txt) {
+        let e = document.createElement(tag);
+        e.className = cls;
+        e.textContent = txt;
+        parent.append(e);
+        return e;
+      }
+      function btn(parent, cls, txt, fn) {
+        let b = el(parent, "button", cls, txt);
+        b.onclick = fn;
+        return b;
+      }
+      for (let [art, title, prompt] of [
+        [
+          "pepper",
+          "Something spicy<br>under ₹300 in 30 min",
+          "Something spicy under ₹300 in 30 minutes",
+        ],
+        [
+          "greens",
+          "A light lunch<br>in 30 minutes",
+          "A light lunch in 30 minutes",
+        ],
+        ["sweet", "A sweet treat<br>under ₹150", "A dessert under ₹150"],
+      ]) {
+        let card = btn($("cards"), "", "", () => submitText(prompt));
+        card.innerHTML =
+          '<span class="between"><svg class="art"><use href="#' +
+          art +
+          '"/></svg>' +
+          icon("arrow", 18) +
+          "</span>" +
+          title;
+      }
+      let token = sessionStorage.token || "",
+        p,
+        mode,
+        busy = false,
+        voice = false,
+        watcher;
+      async function api(path, body, method = body ? "POST" : "GET") {
+        let r = await fetch("/api/" + path, {
+          method,
+          headers: {
+            Authorization: "Bearer " + token,
+            "Content-Type": "application/json",
+          },
+          body: body ? JSON.stringify(body) : undefined,
+        });
+        if (!r.ok) {
+          let d = (await r.json()).detail;
+          throw Error(Array.isArray(d) ? d[0].msg : d || "Request failed");
+        }
+        return path == "chat" || path == "events" ? r : r.json();
+      }
+      function settings(m = "profile") {
+        mode = m;
+        $("error").textContent = "";
+        $("credentials").hidden = m == "profile";
+        $("profile").hidden = m == "login";
+        for (let x of ["email", "pwd"]) $(x).disabled = m == "profile";
+        for (let x of [
+          "city",
+          "address",
+          "lat",
+          "lng",
+          "diet",
+          "budget",
+          "allergens",
+        ]) {
+          $(x).value = p[x];
+          $(x).disabled = m == "login";
+        }
+        $("title").textContent = {
+          profile: "Your preferences",
+          login: "Welcome back",
+          signup: "Create account",
+        }[m];
+        $("save").textContent = {
+          profile: "Save preferences",
+          login: "Log in",
+          signup: "Sign up",
+        }[m];
+        $("switcher").textContent =
+          m == "login"
+            ? "Create account"
+            : m == "signup"
+              ? "Log in"
+              : sessionStorage.email
+                ? "Log out"
+                : "Sign up";
+        $("switcher").onclick = async () => {
+          if (m == "profile" && sessionStorage.email) {
+            await api("logout", {});
+            sessionStorage.clear();
+            location.reload();
+          } else settings(m == "signup" ? "login" : "signup");
+        };
+        $("modal").showModal();
+      }
+      $("city").onchange = () => {
+        $("lat").value = $("lng").value = "";
+        $("address").value = "City centre";
+      };
+      $("account").onsubmit = async (e) => {
+        e.preventDefault();
+        let profile = {
+          city: $("city").value,
+          address: $("address").value,
+          diet: $("diet").value,
+          budget: +$("budget").value,
+          lat: $("lat").value || null,
+          lng: $("lng").value || null,
+          allergens: $("allergens")
+            .value.split(",")
+            .map((x) => x.trim())
+            .filter(Boolean),
+        };
+        try {
+          if (mode == "profile") await api("profile", profile, "PUT");
+          else {
+            let email = $("email").value;
+            sessionStorage.token = (
+              await api(mode, { email, password: $("pwd").value, profile })
+            ).token;
+            sessionStorage.email = email;
+          }
+          location.reload();
+        } catch (e) {
+          $("error").textContent = e.message;
+        }
+      };
+      function toggleCart() {
+        document.querySelector("aside").classList.toggle("open");
+      }
+      async function refresh() {
+        let b = await api("view_cart"),
+          c = $("cart"),
+          n = b.items.reduce((a, x) => a + x.quantity, 0);
+        $("count").textContent = n;
+        $("orderBudget").textContent = `₹${b.budget} order budget`;
+        $("bag").innerHTML = icon("bag") + n;
+        $("clear").hidden = !n;
+        c.replaceChildren();
+        if (!n) {
+          c.innerHTML =
+            '<div class="empty"><svg width="130" height="122" viewBox="0 0 140 130"><ellipse cx="70" cy="111" rx="50" ry="7" fill="#f1f1e9"/><g stroke="#83917c" stroke-width="2.5" stroke-linejoin="round" fill="#f5f7eb" stroke-linecap="round"><path d="M37 43L91 40 105 48 113 104 96 112 26 106Z"/><path d="M91 40L96 112 113 104 105 48Z" fill="#dfe6d4"/><path d="M47 53Q44 7 76 28Q83 33 81 52M17 36l-7-6M27 26l-3-9M114 23v16M106 31h16M49 73h2M74 73h2M57 82q6 4 11 0" fill="none"/></g></svg><h3>Your cart is empty</h3><p>Tell Genie what you’d like and your picks will appear here.</p></div>';
+          return;
+        }
+        el(c, "h3", "line", b.restaurant);
+        for (let d of b.items) {
+          let l = el(c, "div", "line", "");
+          el(l, "b", "", d.name);
+          el(
+            l,
+            "div",
+            "tiny",
+            d.veg_type +
+              " · Spice " +
+              d.spice_level +
+              "/5 · " +
+              d.eta_minutes +
+              " min",
+          );
+          el(
+            l,
+            "div",
+            "tiny",
+            "Listed allergens: " + (d.allergens.join(", ") || "none"),
+          );
+          let r = el(l, "div", "between", "");
+          el(r, "b", "", "₹" + d.quantity * d.price);
+          let controls = el(r, "div", "row round compact", "");
+          for (let i of [-1, 0, 1])
+            if (!i) el(controls, "span", "", d.quantity);
+            else {
+              let control = btn(controls, "", i < 0 ? "−" : "+", () =>
+                submitText(
+                  d.quantity + i
+                    ? "make it " + (d.quantity + i) + " " + d.id
+                    : "remove " + d.id,
+                ),
+              );
+              if (i > 0 && b.total + d.price > b.budget) {
+                let need = b.total + d.price;
+                control.title =
+                  "Another portion exceeds your ₹" + b.budget + " budget";
+                control.onclick = () => {
+                  l.querySelectorAll(".budget-help").forEach((x) => x.remove());
+                  let note = el(
+                    l,
+                    "div",
+                    "tiny budget-help",
+                    `Your cart would total ₹${need}, above your ₹${b.budget} budget.`,
+                  );
+                  if (need <= 100000 && d.quantity < 100)
+                    btn(note, "link", `Raise budget to ₹${need} and add one`, () =>
+                      submitText(`make it ${d.quantity + 1} ${d.id} with budget ₹${need}`),
+                    );
+                };
+              }
+            }
+        }
+        let r = el(c, "div", "between line", "");
+        el(r, "b", "", b.eta_minutes + " min");
+        el(r, "b", "", "Total ₹" + b.total);
+        btn(c, "primary full", "Preview order", () => submitText("preview"));
+        btn(c, "link full mobile", "Clear cart", () =>
+          submitText("clear cart"),
+        );
+      }
+      async function lines(r, cb) {
+        let str = "";
+        for await (let chunk of r.body.pipeThrough(new TextDecoderStream())) {
+          str += chunk;
+          let a = str.split("\n");
+          str = a.pop();
+          for (let x of a) if (x) cb(JSON.parse(x.replace(/^data: /, "")));
+        }
+      }
+      function show() {
+        if ($("welcome").hidden === false)
+          history.pushState({ genie: "chat" }, "");
+        $("welcome").hidden = true;
+        $("chat").hidden = false;
+        $("home").hidden = false;
+      }
+      function home() {
+        $("welcome").hidden = false;
+        $("chat").hidden = true;
+        $("home").hidden = true;
+        $("scroll").scrollTop = 0;
+      }
+      $("home").onclick = home;
+      addEventListener("popstate", home);
+      function bottom() {
+        $("scroll").scrollTop = $("scroll").scrollHeight;
+      }
+      async function watch() {
+        let id = (watcher = Symbol());
+        await lines(await api("events"), (o) => {
+          if (id !== watcher) return;
+          let value = o.restaurant + " · " + o.status.replaceAll("_", " ");
+          $("tracking").hidden = false;
+          $("tracking").textContent = value;
+          show();
+          el($("chat"), "div", "live", value);
+          bottom();
+        });
+      }
+      async function submitText(t) {
+        if (busy || !t.trim()) return;
+        stopListening();
+        stopReading();
+        voiceStatus("");
+        busy = true;
+        $("mic").disabled = true;
+        $("micTest").disabled = true;
+        $("send").disabled = true;
+        document.querySelector("aside").classList.remove("open");
+        show();
+        $("msg").value = "";
+        let chat = $("chat");
+        chat.querySelectorAll("button").forEach((b) => b.remove());
+        el(chat, "div", "bubble mine", t);
+        let trace = el(chat, "details", "trace", ""),
+          label = el(trace, "summary", "", "Checking your preferences…"),
+          bubble = el(chat, "div", "bubble", ""),
+          calls = [],
+          result;
+        bottom();
+        try {
+          await lines(await api("chat", { message: t }), (x) => {
+            if (x.tool) {
+              calls.push(x.tool);
+              label.textContent =
+                calls.length +
+                (calls.length === 1 ? " tool call · " : " tool calls · ") +
+                x.tool.replaceAll("_", " ");
+              el(trace, "div", "", x.tool + " " + JSON.stringify(x.args));
+            }
+            if (x.delta) bubble.textContent += x.delta;
+            if (x.kind) result = x;
+            bottom();
+          });
+          if (!calls.length) trace.remove();
+          if (result.kind == "options" && result.options)
+            result.options.forEach((o, i) =>
+              btn(
+                chat,
+                "",
+                `Option ${i + 1} · ${o.name} · ₹${o.quantity * o.price} · ${o.eta_minutes} min`,
+                () => submitText("option " + (i + 1)),
+              ),
+            );
+          if (["preview", "second"].includes(result.kind)) {
+            btn(chat, "primary", "Yes, confirm", () => submitText("yes"));
+            btn(chat, "", "No thanks", () => submitText("no"));
+          }
+          lastReply = result.message;
+          if (voice) readReply(lastReply);
+          await refresh();
+          if (result.kind == "placed") watch();
+        } catch (e) {
+          bubble.textContent =
+            e instanceof TypeError
+              ? "Could not reach Genie. Check that the server is running, then try again."
+              : e.message;
+        } finally {
+          busy = false;
+          $("mic").disabled = false;
+          $("micTest").disabled = false;
+          $("send").disabled = false;
+          bottom();
+        }
+      }
+      $("compose").onsubmit = (e) => {
+        e.preventDefault();
+        submitText($("msg").value);
+      };
+      const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const synth = window.speechSynthesis;
+      let listening = null, reading = null, lastReply = "";
+      function voiceStatus(text) {
+        $("voiceStatus").textContent = text;
+      }
+      function voiceButton(id, on, title) {
+        $(id).setAttribute("aria-pressed", String(on));
+        $(id).title = title;
+      }
+      function stopReading() {
+        if (!reading) return;
+        reading = null;
+        synth.cancel();
+      }
+      function readReply(text) {
+        stopReading();
+        const failed = () => {
+          reading = null;
+          voice = false;
+          voiceButton("speaker", false, "Read replies aloud");
+          voiceStatus("Playback failed. Check your device’s speech voices and site sound settings, then tap the speaker again.");
+        };
+        try {
+          const u = new SpeechSynthesisUtterance(text.replace(/₹([\d,]+)/g, "$1 rupees"));
+          reading = u;
+          const voices = synth.getVoices();
+          const english = voices.find(v => /^en[-_]IN$/i.test(v.lang)) ||
+            voices.find(v => /^en\b/i.test(v.lang) && v.localService) ||
+            voices.find(v => /^en\b/i.test(v.lang));
+          if (english) u.voice = english;
+          u.lang = english?.lang || "en-IN";
+          u.onstart = () => {
+            if (reading === u) voiceStatus("Reading aloud. Tap the speaker to stop.");
+          };
+          u.onend = () => {
+            if (reading !== u) return;
+            reading = null;
+            voiceStatus("Read aloud is on.");
+          };
+          u.onerror = () => { if (reading === u) failed(); };
+          if (synth.paused) synth.resume();
+          voiceStatus("Starting playback…");
+          synth.speak(u);
+        } catch {
+          failed();
+        }
+      }
+      $("speaker").onclick = () => {
+        if (!synth || !window.SpeechSynthesisUtterance)
+          return voiceStatus("Read aloud is unavailable in this browser. Try Chrome or Edge.");
+        voice = !voice;
+        voiceButton("speaker", voice, voice ? "Turn off read aloud" : "Read replies aloud");
+        if (!voice) {
+          stopReading();
+          if (!listening) voiceStatus("Read aloud is off.");
+          return;
+        }
+        stopListening();
+        readReply(lastReply || $("welcome").querySelector("p")?.textContent.trim() || "Read aloud is on.");
+      };
+      $("micPicker").insertAdjacentHTML("afterbegin", icon("mic", 16));
+      $("micPicker").insertAdjacentHTML("beforeend", icon("down", 15));
+      function showLevel(percent) {
+        $("micLevel").style.setProperty("--level", percent + "%");
+        $("micLevel").setAttribute("aria-valuenow", percent);
+      }
+      function stopListening(abort = true) {
+        const active = listening;
+        if (!active) return;
+        listening = null;
+        clearTimeout(active.timer);
+        cancelAnimationFrame(active.frame);
+        if (abort && active.started) active.s.abort();
+        active.stream?.getTracks().forEach(track => track.stop());
+        active.context?.close();
+        showLevel(0);
+        $("micTest").textContent = "Test mic";
+        $("micTest").setAttribute("aria-pressed", "false");
+        voiceButton("mic", false, "Use microphone");
+      }
+      addEventListener("pagehide", () => stopListening());
+      async function listMics(active) {
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        if (listening !== active) return;
+        if (devices.some(d => d.kind === "audioinput" && d.label))
+          $("micTools").hidden = false;
+        const select = $("micSource");
+        const chosen = select.value;
+        const defaultName = devices.find(d => d.kind === "audioinput" && d.deviceId === "default")?.label;
+        select.replaceChildren(new Option(defaultName || "Default microphone", ""));
+        for (const d of devices) {
+          if (d.kind === "audioinput" && d.deviceId && !["default","communications"].includes(d.deviceId))
+            select.add(new Option(d.label || `Mic ${select.length}`, d.deviceId));
+        }
+        select.value = chosen;
+        if (select.selectedIndex < 0) select.selectedIndex = 0;
+      }
+      // Browsers with existing permission can show the picker before dictation.
+      if (navigator.mediaDevices) {
+        const refreshMics = () => listMics(listening).catch(() => {});
+        navigator.mediaDevices.addEventListener("devicechange", refreshMics);
+        refreshMics();
+      }
+      function monitorMic(active) {
+        const context = active.context;
+        const analyser = context.createAnalyser();
+        analyser.fftSize = 2048;
+        active.input = context.createMediaStreamSource(active.stream);
+        const silent = context.createGain();
+        silent.gain.value = 0;
+        active.input.connect(analyser).connect(silent).connect(context.destination);
+        const samples = new Float32Array(analyser.fftSize);
+        let level = 0;
+        const start = performance.now();
+        function measure() {
+          if (listening !== active) return;
+          analyser.getFloatTimeDomainData(samples);
+          let energy = 0;
+          for (const v of samples) energy += v * v;
+          const rms = Math.sqrt(energy / samples.length);
+          const db = 20 * Math.log10(Math.max(rms, 0.00001));
+          level = Math.max(level * 0.91, Math.min(1, (db + 72) / 60));
+          showLevel(Math.round(level * 100));
+          if (!active.signal && db > -60) {
+            active.signal = true;
+            if (active.test) voiceStatus("Sound detected. Tap the microphone to dictate.");
+          }
+          if (!active.signal && !active.warned && performance.now() - start > 3000) {
+            active.warned = true;
+            voiceStatus(context.state !== "running"
+              ? "Audio is paused. Tap Test mic again to enable it."
+              : "No signal. Try another input, unmute the mic or check Windows Settings → Sound → Input.");
+          }
+          active.frame = requestAnimationFrame(measure);
+        }
+        measure();
+      }
+      $("micSource").onchange = () => {
+        if (listening) {
+          const test = listening.test;
+          stopListening();
+          startMic(test);
+        } else voiceStatus("Microphone selected. Tap the mic to start.");
+      };
+      $("msg").addEventListener("input", () => {
+        if (listening) {
+          stopListening();
+          voiceStatus("");
+        }
+      });
+      $("micTest").onclick = () => {
+        if (listening?.test) {
+          stopListening();
+          voiceStatus("Microphone test stopped.");
+          return;
+        }
+        stopListening();
+        startMic(true);
+      };
+      $("mic").onclick = () => {
+        if (listening?.test) stopListening();
+        if (listening) {
+          const active = listening;
+          if (!active.started) {
+            stopListening();
+            voiceStatus("Dictation cancelled.");
+          } else if (!active.stopping) {
+            active.stopping = true;
+            voiceStatus("Finishing dictation…");
+            clearTimeout(active.timer);
+            active.timer = setTimeout(() => {
+              if (listening !== active) return;
+              stopListening();
+              voiceStatus("Dictation stopped. Review the text before sending.");
+            }, 2500);
+            active.s.stop();
+          }
+          return;
+        }
+        startMic(false);
+      };
+      async function startMic(test) {
+        stopReading();
+        if (!window.isSecureContext)
+          return voiceStatus("Microphone access requires HTTPS or localhost. Open the secure site and try again.");
+        $("micTools").hidden = false;
+        if (!test && !Speech)
+          return voiceStatus("This browser lacks speech recognition. Try Chrome or your keyboard’s dictation button.");
+        const errors = {
+          "not-allowed": "Allow microphone access in site settings and your device’s privacy settings, then retry.",
+          "service-not-allowed": "Speech recognition is blocked. Try Chrome or keyboard dictation.",
+          "audio-capture": "No microphone available. Check your input device and close other recording apps.",
+          "network": "Speech service unavailable. On Windows, click the message box and press Win + H for dictation.",
+          "language-not-supported": "English (India) is unavailable. Try keyboard dictation.",
+          "no-speech": "No speech detected. Tap the mic and try again.",
+        };
+        const active = listening = { test };
+        if (test) {
+          $("micTest").textContent = "Stop test";
+          $("micTest").setAttribute("aria-pressed", "true");
+        } else voiceButton("mic", true, "Finish dictation");
+        voiceStatus("Starting microphone… Allow access if prompted.");
+        try {
+          if (window.AudioContext) {
+            active.context = new AudioContext();
+            active.context.resume().catch(() => {});
+          }
+          const draft = $("msg").value.trim();
+          const finish = (message) => {
+            if (listening !== active) return;
+            stopListening(false);
+            voiceStatus(message);
+          };
+          const source = $("micSource").value;
+          const stream = await navigator.mediaDevices.getUserMedia({
+            audio: {
+              ...(source && { deviceId: { exact: source } }),
+              echoCancellation: false,
+              noiseSuppression: false,
+              autoGainControl: !test,
+            },
+          });
+          if (listening !== active) {
+            stream.getTracks().forEach(track => track.stop());
+            return;
+          }
+          active.stream = stream;
+          const track = stream.getAudioTracks()[0];
+          track.onended = () => {
+            if (listening !== active) return;
+            stopListening();
+            voiceStatus("Microphone disconnected. Choose another input and retry.");
+          };
+          listMics(active).catch(() => {});
+          if (active.context) monitorMic(active);
+          if (test) {
+            if (!active.context) return finish("This browser cannot measure input levels.");
+            voiceStatus(active.signal ? "Sound detected. Tap the microphone to dictate." :
+              "Testing locally for 15 seconds. Speak and watch the green bars.");
+            active.timer = setTimeout(() => finish(active.signal
+              ? "Test complete. Sound detected. Tap the mic to dictate."
+              : "No signal. Choose another microphone and test again."), 15000);
+            return;
+          }
+          const s = active.s = new Speech();
+          s.lang = "en-IN";
+          s.interimResults = true;
+          s.continuous = true;
+          s.onstart = () => {
+            if (listening === active) voiceStatus("Listening… Speak now. Tap the mic again to finish.");
+          };
+          s.onresult = (e) => {
+            if (listening !== active) return;
+            const text = Array.from(e.results, r => r[0].transcript.trim())
+              .filter(Boolean).join(" ");
+            active.text = text;
+            $("msg").value = [draft, text].filter(Boolean).join(" ").slice(0, $("msg").maxLength);
+            $("msg").scrollLeft = $("msg").scrollWidth;
+          };
+          const summary = () => active.text
+            ? "Review your message, then tap Send."
+            : active.signal
+              ? "Audio detected, but no words recognized. Retry or use keyboard dictation."
+              : "No input detected. Select another microphone or check the input volume.";
+          s.onend = () => finish(summary());
+          s.onerror = (e) => finish(e.error === "no-speech" ? summary() :
+            errors[e.error] || "Dictation stopped. Tap the mic to retry.");
+          s.start(track);
+          active.started = true;
+          active.timer = setTimeout(() => {
+            if (listening === active) $("mic").click();
+          }, 45000);
+        } catch (err) {
+          if (listening !== active) return;
+          stopListening();
+          if (err.name === "OverconstrainedError") $("micSource").value = "";
+          voiceStatus(err.name === "NotAllowedError" ? errors["not-allowed"] :
+            "Could not open the microphone. Check your input device and retry.");
+        }
+      }
+      async function init() {
+        if (!token) {
+          sessionStorage.token = token = (
+            await api("eval/token", {
+              city: "Bengaluru",
+              diet: "veg",
+            })
+          ).token;
+        }
+        try {
+          p = await api("profile");
+        } catch (e) {
+          if (e.message == "Sign in required") {
+            sessionStorage.clear();
+            location.reload();
+            return;
+          }
+          throw e;
+        }
+        $("locationBtn").innerHTML =
+          icon("pin", 18) + p.city + icon("down", 15);
+        $("login").hidden = !!sessionStorage.email;
+        $("avatar").textContent = (sessionStorage.email ||
+          "Guest")[0].toUpperCase();
+        for (let x of [
+          $("diet").querySelector('[value="' + p.diet + '"]').textContent,
+          ...p.allergens.map((x) => "No " + x.replace("_", " ")),
+        ])
+          el($("tags"), "span", "tag", x);
+        el($("tags"), "span", "tag", "").id = "orderBudget";
+        await refresh();
+        watch();
+      }
+      init().catch((e) => {
+        show();
+        el($("chat"), "p", "", e.message);
+      });
+    </script>
+  </body>
+</html>
