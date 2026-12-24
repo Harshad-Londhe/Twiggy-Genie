@@ -1,5 +1,9 @@
 # Twiggy Genie
 
+[Live demo](https://twiggy-genie-do4g.onrender.com/) · [API docs](https://twiggy-genie-do4g.onrender.com/docs) · [Health check](https://twiggy-genie-do4g.onrender.com/health)
+
+**Hosted MCP endpoint:** `https://twiggy-genie-do4g.onrender.com/mcp` (Streamable HTTP). Obtain a fresh bearer token with `POST https://twiggy-genie-do4g.onrender.com/api/eval/token`. The free instance can take about a minute to wake after inactivity.
+
 A runnable food ordering simulator with 120 restaurants, 3,000 dishes, six cities, a bearer-authenticated Streamable HTTP MCP endpoint and a streaming web chat. Python 3.12, FastAPI, official MCP SDK, SQLite and browser JavaScript. Genie uses deterministic tool planning without a model key. All orders are simulated.
 
 ## Feature status
@@ -11,7 +15,7 @@ A runnable food ordering simulator with 120 restaurants, 3,000 dishes, six citie
 | Chat | Offers options before adding, supports edits, and asks for explicit confirmation. Orders above ₹2,000 require a second confirmation. Language coverage is rule-based. |
 | Guardrails | Diet, allergens, order budgets, closed stores and injected descriptions covered by local tests. |
 | Extras | Tool trace, repeat order and live status via SSE tested locally. Voice depends on browser services and device permissions. Physical microphone reliability remains unverified. |
-| Hosting | Dockerfile and Render blueprint included. Public deployment and hosted incognito check pending. |
+| Hosting | Render deployment verified in fresh Chrome sessions at desktop and mobile widths. Guest checkout, quantity changes and live order status passed. |
 
 ## Test logins
 
@@ -56,7 +60,7 @@ Open the assigned HTTPS URL in a private window. Check `/health`, try a suggesti
 
 ## Test token and MCP Inspector
 
-A new user is created on every POST to /api/eval/token. Tokens last 24 hours. Use a fresh token for each independent scenario. In PowerShell
+Each `POST /api/eval/token` creates a new user. Tokens expire after 24 hours or when the temporary database resets. Use a fresh token per scenario. To test the hosted service, set the base URL below to `https://twiggy-genie-do4g.onrender.com`. In PowerShell:
 
 ```powershell
 $base = "http://127.0.0.1:8000"
@@ -126,7 +130,7 @@ The four remaining failures are 15 and 29 (chicken biryani in Delhi and Pune) an
 | Ordering flow | ChatGPT assisted with menu selection, consent handling, budget parsing and cart controls. | API regression tests and Chrome desktop/mobile checks. |
 | Evaluation | AI assisted with writing contract tests, simulated MCP tasks and investigating failed scenarios. | Ran the test suite and official sample intents; compared the six dataset files to the supplied ZIP. |
 | Voice UI | AI assisted with microphone selection, level display, dictation and playback controls. | Browser checks used a test audio device and simulated recognition callbacks. |
-| Submission | AI assisted with documentation, CI configuration, secret scanning and Render setup. | Local checks only; hosted checks require deployment. |
+| Submission | AI assisted with documentation, CI configuration, secret scanning and Render setup. | Hosted smoke tests exercised all eight MCP tools, including cancellation. All 15 simulated MCP scenarios passed against Render. |
 
 Genie's runtime planner uses deterministic Python logic. It makes no LLM API calls.
 
