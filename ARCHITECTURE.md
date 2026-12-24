@@ -1,22 +1,32 @@
 # Twiggy architecture
 
-One Python process serves three interfaces. The commerce domain owns every mutation. The public MCP transport and the REST handlers call the same Python functions. The chat planner connects over loopback with the official MCP SDK and the incoming bearer token. It never constructs an order in SQL.
+One Python process serves three interfaces. The public MCP transport and the REST handlers call the same commerce functions. The chat planner stores conversational state and order budgets directly, then connects over loopback with the official MCP SDK and the incoming bearer token for commerce operations.
 
 ```mermaid
 flowchart TD
   UI[Web chat] -->|messages| Genie[Genie planner]
   Genie -->|Streamable HTTP| MCP[FastMCP]
+  Genie -->|chat state and order budget| DB[(SQLite)]
   Client[External assistant] -->|Streamable HTTP| MCP
   UI -->|profile and cart| API[Commerce REST]
   API --> Domain[Commerce checks]
   MCP --> Domain
   Domain --> Catalogue[In-memory catalogue]
-  Domain --> DB[(SQLite)]
+  Domain --> DB
   DB --> Events[Order simulator and SSE]
   Events --> UI
 ```
 
-## Data ownership
+## Data model and ownership
+
+| SQLite table | Key and relationships | Stored state |
+| --- | --- | --- |
+| `users` | `id`, unique nullable `email` | Salted password hash for registered users, profile JSON, cart, chat, preview ticket, expiry, second-confirmation flag and snapshot. |
+| `sessions` | Token digest `hash`, many sessions per `user` | Session expiry and user ID. |
+| `order_budgets` | `user`, at most one row per user | Active order limit in whole rupees, from 1 to 100,000. Cleared on empty cart, placement or profile save. |
+| `orders` | `id`, many orders per `user` | Creation time, priced contents and cancellation flag. |
+
+The application enforces user ownership in queries. The catalogue stays read-only: each dish references a restaurant through `restaurant_id`; cart quantities are keyed by dish ID.
 
 The JSON seed is indexed by restaurant and dish ID at startup. Only typed catalogue fields are returned. Descriptions are discarded before tools or the planner see them. Names are rendered with textContent and never parsed as instructions. The raw dataset stays outside the static web surface.
 
@@ -34,6 +44,8 @@ Genie recognizes dish words, cuisines, quantities, preferences, time and price l
 
 The simulator derives PLACED, ACCEPTED, PREPARING, OUT_FOR_DELIVERY and DELIVERED from elapsed time. Cancellation is possible in the first two states. SSE checks the newest order every second and emits changes. Timestamps survive restarts. The default stream runs up to two minutes.
 
-## Limits
+## Trade-offs and limits
+
+The deterministic planner keeps decisions reproducible and avoids model fees, at the cost of narrower language coverage. Loopback MCP adds latency but exercises the same tool interface as an external assistant. JSON snapshots preserve checkout prices and simplify replay checks, while making cross-order reporting harder. A persistent volume is necessary to retain SQLite data across container replacements.
 
 Single-instance SQLite serializes transactions. Chat state is per user, so concurrent chat tabs can supersede one another. The parser cannot guarantee understanding of arbitrary free text, implicit ingredients, complex negation or several independent requests in a sentence. Keep persistent restrictions in the profile. The web UI needs a browser supporting streaming fetch. Speech input may send audio to the browser's speech provider. No payment, rider dispatch or geocoding service is connected. For a production service add rate limits and session cleanup, restrict evaluation provisioning, move to managed storage for horizontal scaling, and use an independent user approval channel for untrusted clients.

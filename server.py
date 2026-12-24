@@ -37,7 +37,7 @@ from commerce import (
 )
 from genie import respond
 
-origin = os.getenv("PUBLIC_ORIGIN", "").rstrip("/")
+origin = (os.getenv("PUBLIC_ORIGIN") or os.getenv("RENDER_EXTERNAL_URL", "")).rstrip("/")
 security = TransportSecuritySettings(
     enable_dns_rebinding_protection=True,
     allowed_hosts=["127.0.0.1:*", "localhost:*", "[::1]:*"]

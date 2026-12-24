@@ -2,5 +2,7 @@
 __pycache__/
 .venv/
 .env*
+!.env.example
+.idea/
 .codex/
 .ruff_cache/
