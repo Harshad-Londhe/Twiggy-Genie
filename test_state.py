@@ -8,7 +8,7 @@ class State(unittest.TestCase):
     def test_clock_and_expiry(self):
         with (
             tempfile.TemporaryDirectory() as tmp,
-            patch.dict(os.environ, DATABASE_URL="", VERCEL="0", DATABASE=tmp + "/time.db", STEP_SECONDS="20"),
+            patch.dict(os.environ, DATABASE=tmp + "/time.db", STEP_SECONDS="20"),
         ):
             import commerce as c
             import server as s

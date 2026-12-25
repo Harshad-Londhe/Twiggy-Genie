@@ -6,4 +6,3 @@ __pycache__/
 .idea/
 .codex/
 .ruff_cache/
-.vercel/

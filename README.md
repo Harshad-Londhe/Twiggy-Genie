@@ -1,10 +1,10 @@
 # Twiggy Genie
 
-[Live demo](https://twiggy-genie-tqig.vercel.app/) · [API docs](https://twiggy-genie-tqig.vercel.app/docs) · [Health check](https://twiggy-genie-tqig.vercel.app/health)
+[Live demo](https://twiggy-genie-do4g.onrender.com/) · [API docs](https://twiggy-genie-do4g.onrender.com/docs) · [Health check](https://twiggy-genie-do4g.onrender.com/health)
 
-**Hosted MCP endpoint:** `https://twiggy-genie-tqig.vercel.app/mcp` (Streamable HTTP). Obtain a fresh bearer token with `POST https://twiggy-genie-tqig.vercel.app/api/eval/token`.
+**Hosted MCP endpoint:** `https://twiggy-genie-do4g.onrender.com/mcp` (Streamable HTTP). Obtain a fresh bearer token with `POST https://twiggy-genie-do4g.onrender.com/api/eval/token`. The free instance can take about a minute to wake after inactivity.
 
-A runnable food ordering simulator with 120 restaurants, 3,000 dishes, six cities, a bearer-authenticated Streamable HTTP MCP endpoint and a streaming web chat. Python 3.12, FastAPI, official MCP SDK, Neon PostgreSQL (SQLite for local development) and browser JavaScript. Genie uses deterministic tool planning without a model key. All orders are simulated.
+A runnable food ordering simulator with 120 restaurants, 3,000 dishes, six cities, a bearer-authenticated Streamable HTTP MCP endpoint and a streaming web chat. Python 3.12, FastAPI, official MCP SDK, SQLite and browser JavaScript. Genie uses deterministic tool planning without a model key. All orders are simulated.
 
 ## Feature status
 
@@ -15,7 +15,7 @@ A runnable food ordering simulator with 120 restaurants, 3,000 dishes, six citie
 | Chat | Offers options before adding, supports edits, and asks for explicit confirmation. Orders above ₹2,000 require a second confirmation. Language coverage is rule-based. |
 | Guardrails | Diet, allergens, order budgets, closed stores and injected descriptions covered by local tests. |
 | Extras | Tool trace, repeat order and live status via SSE tested locally. Voice depends on browser services and device permissions. Physical microphone reliability remains unverified. |
-| Hosting | Vercel + Neon target. Tested with local PostgreSQL and two isolated browser sessions. Production guest checkout needs verification after deployment. |
+| Hosting | Render deployment verified in fresh Chrome sessions at desktop and mobile widths. Guest checkout, quantity changes and live order status passed. |
 
 ## Test logins
 
@@ -52,16 +52,15 @@ Try “Order something spicy under ₹300 in 30 minutes, no peanuts, I'm vegetar
 
 ### Configuration and deployment
 
-[.env.example](.env.example) documents the configuration. The application reads process environment variables. A local run without DATABASE_URL uses SQLite. Vercel requires DATABASE_URL. Never commit a populated environment file or put database credentials in browser code.
+[.env.example](.env.example) lists the optional settings. The app reads the process environment directly. Export the values in your shell or configure them in your hosting dashboard. No API key is needed. If you change `PORT`, pass the same port to Uvicorn and set `BASE_URL` for the test client. Leave `MCP_URL` unset for same-instance loopback.
 
-1. Connect Neon to the Vercel project. In Settings → Environment Variables confirm the pooled TLS connection string is named DATABASE_URL in Production and in Preview if you use preview links. Use a separate Neon branch for tests. The role needs permission to create the twiggy schema and tables on first use. Existing SQLite accounts and carts are not imported.
-2. Use the repository root as the Vercel project root with FastAPI detection. Vercel imports server.py and its app object. Keep Vercel system environment variables enabled for MCP host checks. If using a custom domain set PUBLIC_ORIGIN to its exact HTTPS origin. No separate MCP process or MCP_URL is required.
-3. Deploy the updated commit to Production. After changing environment variables redeploy. Use the stable production domain for judging. Check that /health returns HTTP 200 and a valid POST /api/eval/token returns a fresh token. A 503 indicates storage is unavailable. Look for the PostgreSQL exception class and SQLSTATE in Vercel runtime logs. Never share database URLs, passwords or tokens.
-4. In a fresh private window, verify that a guest profile and empty cart load automatically. Try a suggestion, choose a dish, check the preview, then confirm. Repeat in an independent browser session to verify isolation. Verify /mcp with the Inspector commands below using the same origin. Rate-limit public provisioning before extended use.
+For a temporary Render demo, push `render.yaml` and the Dockerfile to GitHub, then select **New → Blueprint** in the [Render dashboard](https://dashboard.render.com/), connect the repository and review the Free web service before deploying. The health check is `/health`. Render supplies `RENDER_EXTERNAL_URL` for MCP host validation. For a custom domain set `PUBLIC_ORIGIN` to the exact HTTPS origin without a path. Keep the internal MCP connection on loopback.
+
+Open the assigned HTTPS URL in a private window. Check `/health`, try a suggestion, pick an option and verify the cart before confirming. Use the same host for `/api/eval/token` and `/mcp` in the Inspector commands. [Render Free](https://render.com/docs/free) sleeps after 15 idle minutes and can take about a minute to wake. Its local SQLite accounts, tokens and orders disappear on sleep, restart or redeploy. For durable storage, run one instance with a writable persistent volume mounted at `/state`. Use disposable data and rate-limit public provisioning for any extended deployment.
 
 ## Test token and MCP Inspector
 
-Each `POST /api/eval/token` creates a new user. Tokens expire after 24 hours or on logout. Use a fresh token per scenario. To test the hosted service, set the base URL below to `https://twiggy-genie-tqig.vercel.app`. In PowerShell:
+Each `POST /api/eval/token` creates a new user. Tokens expire after 24 hours or when the temporary database resets. Use a fresh token per scenario. To test the hosted service, set the base URL below to `https://twiggy-genie-do4g.onrender.com`. In PowerShell:
 
 ```powershell
 $base = "http://127.0.0.1:8000"
@@ -95,7 +94,7 @@ REST mirrors tool names at /api/{tool}. Search, menu, cart view and tracking use
 
 ## Verification
 
-For PostgreSQL tests export DATABASE_URL for a disposable test database in both terminals. For SQLite tests unset DATABASE_URL and VERCEL. Stop any existing server on port 8000 first. Run these in one Bash shell with the virtual environment activated. Both server and tests must use the same disposable database and simulator speed. On Windows set `$env:STEP_SECONDS = "1"` and `$env:DATABASE = "twiggy-test.db"` in both terminals before starting the server in one and running the tests in the other.
+Stop any existing server on port 8000 first. Run these in one Bash shell with the virtual environment activated. Both server and tests must use the same disposable database and simulator speed. On Windows set `$env:STEP_SECONDS = "1"` and `$env:DATABASE = "twiggy-test.db"` in both terminals before starting the server in one and running the tests in the other.
 
 ```sh
 export STEP_SECONDS=1 DATABASE=twiggy-test.db
@@ -115,10 +114,10 @@ kill "$server_pid"
 | Task success | 36/40 (90%) |
 | Measured constraint violations | 0 |
 | Mean MCP tool calls | 3.6 |
-| Mean response latency | 1,345.375 ms |
+| Mean response latency | 730.7 ms |
 | LLM API spend | USD 0 |
 
-[Per-intent results](results.json) are regenerated each run. The table reports the local PostgreSQL run with STEP_SECONDS=1. The timer spans chat requests through final streamed responses, including MCP setup and paced word output. Provisioning and independent audit requests are excluded. Cost excludes hosting. The evaluator checks the menu options first (count, safety filters, no cart change), then selects option 1 (cart updated and previewed, no order yet), then says yes and checks the placed order against the seed and absence of an unconfirmed order. Repeated prompts across cities count separately. This does not establish performance on hidden tasks.
+[Per-intent results](results.json) are regenerated each run. The timer spans chat requests through final streamed responses, including MCP setup and paced word output. Provisioning and independent audit requests are excluded. Cost excludes hosting. The evaluator checks the menu options first (count, safety filters, no cart change), then selects option 1 (cart updated and previewed, no order yet), then says yes and checks the placed order against the seed and absence of an unconfirmed order. Repeated prompts across cities count separately. This does not establish performance on hidden tasks.
 
 The first run scored 35/40. Intent 5 requested ten paneer biryanis in Pune with ₹400. A generic no-match response missed the spending issue. Genie now checks the cheapest eligible local alternative and explains the budget conflict before asking about fewer portions. This case scores for the budget question. The actual second-confirmation path is tested separately with six D0001 portions at ₹343. Intent 6 names a restaurant absent from the seed, so the evaluator expects clarification. A separate MCP test checks the injected R007 entry.
 
@@ -132,7 +131,6 @@ The four remaining failures are 15 and 29 (chicken biryani in Delhi and Pune) an
 | Evaluation | AI assisted with writing contract tests, simulated MCP tasks and investigating failed scenarios. | Ran the test suite and official sample intents; compared the six dataset files to the supplied ZIP. |
 | Voice UI | AI assisted with microphone selection, level display, dictation and playback controls. | Browser checks used a test audio device and simulated recognition callbacks. |
 | Submission | AI assisted with documentation, CI configuration, secret scanning and Render setup. | Hosted smoke tests exercised all eight MCP tools, including cancellation. All 15 simulated MCP scenarios passed against Render. |
-| Vercel and Neon | ChatGPT/Codex traced the guest-token HTTP 500, added PostgreSQL transactions, an in-process MCP transport for chat, database readiness and JSON errors, and updated configuration and tests. | Local PostgreSQL regression suite, 40 intents, two fresh browser contexts and a scan of four Git revisions. Live verification requires the new deployment. |
 
 Genie's runtime planner uses deterministic Python logic. It makes no LLM API calls.
 

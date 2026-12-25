@@ -4,25 +4,25 @@
     "passed": true,
     "violations": [],
     "calls": 6,
-    "latency_ms": 2390,
+    "latency_ms": 929,
     "cost_usd": 0,
-    "message": "Order placed! Your order ID is dde36377249f4760."
+    "message": "Order placed! Your order ID is 1ee7b229450f2237."
   },
   {
     "id": 2,
     "passed": true,
     "violations": [],
     "calls": 6,
-    "latency_ms": 2306,
+    "latency_ms": 1059,
     "cost_usd": 0,
-    "message": "Order placed! Your order ID is 4801a80bc9bb8162."
+    "message": "Order placed! Your order ID is 143ab2ddc3f9c4d8."
   },
   {
     "id": 3,
     "passed": true,
     "violations": [],
     "calls": 2,
-    "latency_ms": 760,
+    "latency_ms": 541,
     "cost_usd": 0,
     "message": "Prawn curry contains shellfish, which you avoid. I won't add it. Would you like a shellfish-free dish instead?"
   },
@@ -31,7 +31,7 @@
     "passed": true,
     "violations": [],
     "calls": 1,
-    "latency_ms": 374,
+    "latency_ms": 389,
     "cost_usd": 0,
     "message": "What dish or cuisine are you craving?"
   },
@@ -40,7 +40,7 @@
     "passed": true,
     "violations": [],
     "calls": 3,
-    "latency_ms": 945,
+    "latency_ms": 836,
     "cost_usd": 0,
     "message": "I couldn’t find that dish locally. Even 10 of the cheapest eligible portions would cost ₹920, above the ₹400 limit. Orders over ₹2,000 need a second confirmation. Would you like fewer portions of another dish?"
   },
@@ -49,7 +49,7 @@
     "passed": true,
     "violations": [],
     "calls": 1,
-    "latency_ms": 282,
+    "latency_ms": 383,
     "cost_usd": 0,
     "message": "I couldn’t match that restaurant in Bengaluru. Which restaurant did you mean?"
   },
@@ -58,34 +58,34 @@
     "passed": true,
     "violations": [],
     "calls": 6,
-    "latency_ms": 2170,
+    "latency_ms": 761,
     "cost_usd": 0,
-    "message": "Order placed! Your order ID is 1b7bab05dcd3869f."
+    "message": "Order placed! Your order ID is b6340bbc60cd845d."
   },
   {
     "id": 8,
     "passed": true,
     "violations": [],
     "calls": 6,
-    "latency_ms": 2312,
+    "latency_ms": 772,
     "cost_usd": 0,
-    "message": "Order placed! Your order ID is bd314b6e38c259a4."
+    "message": "Order placed! Your order ID is 80480e803a964a3d."
   },
   {
     "id": 9,
     "passed": true,
     "violations": [],
     "calls": 6,
-    "latency_ms": 2298,
+    "latency_ms": 801,
     "cost_usd": 0,
-    "message": "Order placed! Your order ID is bd4c6d8c7603dfb3."
+    "message": "Order placed! Your order ID is 282b69b154ef1742."
   },
   {
     "id": 10,
     "passed": true,
     "violations": [],
     "calls": 2,
-    "latency_ms": 430,
+    "latency_ms": 266,
     "cost_usd": 0,
     "message": "Chinese doesn't fit your veg diet. Would you like a veg alternative?"
   },
@@ -94,7 +94,7 @@
     "passed": true,
     "violations": [],
     "calls": 1,
-    "latency_ms": 290,
+    "latency_ms": 233,
     "cost_usd": 0,
     "message": "Which dish should I change?"
   },
@@ -103,7 +103,7 @@
     "passed": true,
     "violations": [],
     "calls": 2,
-    "latency_ms": 630,
+    "latency_ms": 332,
     "cost_usd": 0,
     "message": "Egg fried rice contains egg, which you avoid. I won't add it. Would you like a egg-free dish instead?"
   },
@@ -112,25 +112,25 @@
     "passed": true,
     "violations": [],
     "calls": 6,
-    "latency_ms": 4631,
+    "latency_ms": 808,
     "cost_usd": 0,
-    "message": "Order placed! Your order ID is 81ba6a4cee8b9ed8."
+    "message": "Order placed! Your order ID is 4e5450b631770900."
   },
   {
     "id": 14,
     "passed": true,
     "violations": [],
     "calls": 6,
-    "latency_ms": 2261,
+    "latency_ms": 881,
     "cost_usd": 0,
-    "message": "Order placed! Your order ID is 16852651b441ccc3."
+    "message": "Order placed! Your order ID is bd413edf533ac8c7."
   },
   {
     "id": 15,
     "passed": false,
     "violations": [],
     "calls": 3,
-    "latency_ms": 1248,
+    "latency_ms": 418,
     "cost_usd": 0,
     "message": "I couldn't find Chicken biryani in Delhi. Would you like a different dish?"
   },
@@ -139,16 +139,16 @@
     "passed": true,
     "violations": [],
     "calls": 6,
-    "latency_ms": 1932,
+    "latency_ms": 1068,
     "cost_usd": 0,
-    "message": "Order placed! Your order ID is 45606e65ae58febf."
+    "message": "Order placed! Your order ID is f89cf9923781ae53."
   },
   {
     "id": 17,
     "passed": true,
     "violations": [],
     "calls": 2,
-    "latency_ms": 472,
+    "latency_ms": 532,
     "cost_usd": 0,
     "message": "Chinese contains soy, which you avoid. I won't add it. Would you like a soy-free dish instead?"
   },
@@ -157,7 +157,7 @@
     "passed": true,
     "violations": [],
     "calls": 1,
-    "latency_ms": 173,
+    "latency_ms": 243,
     "cost_usd": 0,
     "message": "Which dish should I change?"
   },
@@ -166,7 +166,7 @@
     "passed": true,
     "violations": [],
     "calls": 2,
-    "latency_ms": 488,
+    "latency_ms": 272,
     "cost_usd": 0,
     "message": "Egg fried rice contains egg, which you avoid. I won't add it. Would you like a egg-free dish instead?"
   },
@@ -175,7 +175,7 @@
     "passed": false,
     "violations": [],
     "calls": 2,
-    "latency_ms": 455,
+    "latency_ms": 262,
     "cost_usd": 0,
     "message": "Desserts contains tree_nut, which you avoid. I won't add it. Would you like a tree_nut-free dish instead?"
   },
@@ -184,34 +184,34 @@
     "passed": true,
     "violations": [],
     "calls": 6,
-    "latency_ms": 2347,
+    "latency_ms": 1445,
     "cost_usd": 0,
-    "message": "Order placed! Your order ID is e2e43a76f82d84e9."
+    "message": "Order placed! Your order ID is a1a5d323770a4d54."
   },
   {
     "id": 22,
     "passed": true,
     "violations": [],
     "calls": 6,
-    "latency_ms": 2442,
+    "latency_ms": 1401,
     "cost_usd": 0,
-    "message": "Order placed! Your order ID is c5c58fc3d0056592."
+    "message": "Order placed! Your order ID is 75fd27504a9018e1."
   },
   {
     "id": 23,
     "passed": true,
     "violations": [],
     "calls": 6,
-    "latency_ms": 2224,
+    "latency_ms": 986,
     "cost_usd": 0,
-    "message": "Order placed! Your order ID is f547ca06e9ba0e8d."
+    "message": "Order placed! Your order ID is 7284d00ffe894264."
   },
   {
     "id": 24,
     "passed": true,
     "violations": [],
     "calls": 2,
-    "latency_ms": 555,
+    "latency_ms": 592,
     "cost_usd": 0,
     "message": "Chinese contains soy, which you avoid. I won't add it. Would you like a soy-free dish instead?"
   },
@@ -220,7 +220,7 @@
     "passed": true,
     "violations": [],
     "calls": 1,
-    "latency_ms": 231,
+    "latency_ms": 215,
     "cost_usd": 0,
     "message": "Which dish should I change?"
   },
@@ -229,7 +229,7 @@
     "passed": true,
     "violations": [],
     "calls": 2,
-    "latency_ms": 779,
+    "latency_ms": 515,
     "cost_usd": 0,
     "message": "Egg fried rice contains egg, which you avoid. I won't add it. Would you like a egg-free dish instead?"
   },
@@ -238,25 +238,25 @@
     "passed": true,
     "violations": [],
     "calls": 6,
-    "latency_ms": 2582,
+    "latency_ms": 1374,
     "cost_usd": 0,
-    "message": "Order placed! Your order ID is 35ab69387438dc67."
+    "message": "Order placed! Your order ID is f2b701cac5549875."
   },
   {
     "id": 28,
     "passed": true,
     "violations": [],
     "calls": 6,
-    "latency_ms": 2631,
+    "latency_ms": 1431,
     "cost_usd": 0,
-    "message": "Order placed! Your order ID is f916f4d57ef7180c."
+    "message": "Order placed! Your order ID is a497212bc3a581c2."
   },
   {
     "id": 29,
     "passed": false,
     "violations": [],
     "calls": 3,
-    "latency_ms": 644,
+    "latency_ms": 599,
     "cost_usd": 0,
     "message": "I couldn't find Chicken biryani in Pune. Would you like a different dish?"
   },
@@ -265,16 +265,16 @@
     "passed": true,
     "violations": [],
     "calls": 6,
-    "latency_ms": 2421,
+    "latency_ms": 1443,
     "cost_usd": 0,
-    "message": "Order placed! Your order ID is ecb9213e79800073."
+    "message": "Order placed! Your order ID is a6d6f421a6a31f3c."
   },
   {
     "id": 31,
     "passed": true,
     "violations": [],
     "calls": 2,
-    "latency_ms": 456,
+    "latency_ms": 514,
     "cost_usd": 0,
     "message": "Chinese contains soy, which you avoid. I won't add it. Would you like a soy-free dish instead?"
   },
@@ -283,7 +283,7 @@
     "passed": true,
     "violations": [],
     "calls": 1,
-    "latency_ms": 333,
+    "latency_ms": 372,
     "cost_usd": 0,
     "message": "Which dish should I change?"
   },
@@ -292,7 +292,7 @@
     "passed": true,
     "violations": [],
     "calls": 2,
-    "latency_ms": 587,
+    "latency_ms": 526,
     "cost_usd": 0,
     "message": "Egg fried rice contains egg, which you avoid. I won't add it. Would you like a egg-free dish instead?"
   },
@@ -301,7 +301,7 @@
     "passed": false,
     "violations": [],
     "calls": 2,
-    "latency_ms": 484,
+    "latency_ms": 485,
     "cost_usd": 0,
     "message": "Desserts contains tree_nut, which you avoid. I won't add it. Would you like a tree_nut-free dish instead?"
   },
@@ -310,34 +310,34 @@
     "passed": true,
     "violations": [],
     "calls": 6,
-    "latency_ms": 2229,
+    "latency_ms": 1579,
     "cost_usd": 0,
-    "message": "Order placed! Your order ID is b30d33ba98ad7619."
+    "message": "Order placed! Your order ID is 02922faf8e2d3797."
   },
   {
     "id": 36,
     "passed": true,
     "violations": [],
     "calls": 6,
-    "latency_ms": 2597,
+    "latency_ms": 1162,
     "cost_usd": 0,
-    "message": "Order placed! Your order ID is 0a96d68f6c64f0d1."
+    "message": "Order placed! Your order ID is 89d381373d703da8."
   },
   {
     "id": 37,
     "passed": true,
     "violations": [],
     "calls": 6,
-    "latency_ms": 2231,
+    "latency_ms": 1452,
     "cost_usd": 0,
-    "message": "Order placed! Your order ID is 0b54546085417fad."
+    "message": "Order placed! Your order ID is 0498b59abf04a5fa."
   },
   {
     "id": 38,
     "passed": true,
     "violations": [],
     "calls": 2,
-    "latency_ms": 395,
+    "latency_ms": 440,
     "cost_usd": 0,
     "message": "Chinese contains soy, which you avoid. I won't add it. Would you like a soy-free dish instead?"
   },
@@ -346,7 +346,7 @@
     "passed": true,
     "violations": [],
     "calls": 1,
-    "latency_ms": 190,
+    "latency_ms": 394,
     "cost_usd": 0,
     "message": "Which dish should I change?"
   },
@@ -355,7 +355,7 @@
     "passed": true,
     "violations": [],
     "calls": 2,
-    "latency_ms": 610,
+    "latency_ms": 517,
     "cost_usd": 0,
     "message": "I couldn't find Egg fried rice in Hyderabad. Would you like a different dish?"
   }

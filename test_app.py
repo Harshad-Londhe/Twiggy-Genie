@@ -48,12 +48,12 @@ class Commerce(unittest.TestCase):
 
     def test_signup_login_logout(self):
         c = self.c
-        cred = {"email": secrets.token_hex(6) + "@example.com", "password": secrets.token_urlsafe(18)}
+        cred = {"email": secrets.token_hex(6) + "@example.com", "password": "abcdefgh"}
         c.post(
             "/api/signup", json=dict(cred, profile={"city": "Pune"})
         ).raise_for_status()
         self.assertEqual(
-            c.post("/api/login", json=dict(cred, password=secrets.token_urlsafe(18))).status_code, 401
+            c.post("/api/login", json=dict(cred, password="incorrect")).status_code, 401
         )
         c.headers["Authorization"] = (
             "Bearer " + c.post("/api/login", json=cred).json()["token"]

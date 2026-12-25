@@ -909,8 +909,7 @@
           body: body ? JSON.stringify(body) : undefined,
         });
         if (!r.ok) {
-          const errorBody = await r.json().catch(() => null);
-          const d = errorBody?.detail || ("Request failed at /api/" + path + " (HTTP " + r.status + "). Please retry.");
+          let d = (await r.json()).detail;
           throw Error(Array.isArray(d) ? d[0].msg : d || "Request failed");
         }
         return path == "chat" || path == "events" ? r : r.json();

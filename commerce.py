@@ -3,9 +3,6 @@ import math
 import os
 import secrets
 import sqlite3
-import threading
-import psycopg
-from psycopg.rows import dict_row
 import time
 from contextlib import contextmanager
 from contextvars import ContextVar
@@ -145,66 +142,8 @@ class Placement(BaseModel):
 uid = ContextVar("uid")
 
 
-# Neon uses a dedicated schema and transaction-local settings for pooled connections.
-PG_URL = os.getenv("DATABASE_URL", "").strip()
-VERCEL = os.getenv("VERCEL") == "1"
-_schema_ready = False
-_schema_lock = threading.Lock()
-
-class DatabaseUnavailable(Exception):
-    pass
-
-class Postgres:
-    def __init__(self, connection):
-        self.connection = connection
-
-    def execute(self, sql, params=()):
-        # Only static SQL from this project uses question marks as bind markers.
-        return self.connection.execute(sql.replace("?", "%s"), params)
-
-def initialize_postgres():
-    global _schema_ready
-    with _schema_lock:
-        if _schema_ready:
-            return
-        with psycopg.connect(PG_URL, connect_timeout=8, prepare_threshold=None) as c:
-            c.execute("SELECT pg_advisory_xact_lock(827428591)")
-            c.execute("CREATE SCHEMA IF NOT EXISTS twiggy")
-            c.execute("SET LOCAL search_path TO twiggy")
-            c.execute("""
-CREATE TABLE IF NOT EXISTS users(
- id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
- email TEXT UNIQUE, password TEXT, profile TEXT NOT NULL, cart TEXT DEFAULT '{}',
- ticket TEXT, expires DOUBLE PRECISION, second INTEGER DEFAULT 0,
- snapshot TEXT, chat TEXT DEFAULT '{}');
-CREATE TABLE IF NOT EXISTS sessions(hash TEXT PRIMARY KEY, "user" BIGINT NOT NULL REFERENCES users(id), expires DOUBLE PRECISION NOT NULL);
-CREATE TABLE IF NOT EXISTS order_budgets("user" BIGINT PRIMARY KEY REFERENCES users(id), amount INTEGER NOT NULL CHECK(amount BETWEEN 1 AND 100000));
-CREATE TABLE IF NOT EXISTS orders(id TEXT PRIMARY KEY, "user" BIGINT NOT NULL REFERENCES users(id), created DOUBLE PRECISION NOT NULL, contents TEXT NOT NULL, cancelled INTEGER DEFAULT 0);
-CREATE INDEX IF NOT EXISTS recent ON orders("user",created);
-""")
-        _schema_ready = True
-
 @contextmanager
 def db():
-    if PG_URL:
-        try:
-            initialize_postgres()
-            with psycopg.connect(PG_URL, connect_timeout=8, row_factory=dict_row, prepare_threshold=None) as c:
-                c.execute("SET LOCAL search_path TO twiggy")
-                if uid.get(None) is not None:
-                    # Serialize each user's cart, preview and checkout on one row.
-                    c.execute("SELECT id FROM users WHERE id=%s FOR UPDATE", (uid.get(),))
-                yield Postgres(c)
-        except psycopg.errors.UniqueViolation:
-            raise
-        except psycopg.Error as exc:
-            import logging
-            logging.error("PostgreSQL error %s SQLSTATE %s", type(exc).__name__, exc.sqlstate)
-            raise DatabaseUnavailable() from None
-        return
-    if VERCEL:
-        raise DatabaseUnavailable("Missing DATABASE_URL")
-
     c = sqlite3.connect(os.getenv("DATABASE", "twiggy.db"), timeout=10)
     c.row_factory = sqlite3.Row
     try:
@@ -215,8 +154,7 @@ def db():
         c.close()
 
 
-if not PG_URL and not VERCEL:
-  with db() as c:
+with db() as c:
     c.executescript("""
  CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY,email TEXT UNIQUE,password TEXT,profile TEXT,cart TEXT DEFAULT '{}',ticket TEXT,expires REAL,second INTEGER DEFAULT 0,snapshot TEXT,chat TEXT DEFAULT '{}');
  CREATE TABLE IF NOT EXISTS sessions(hash TEXT PRIMARY KEY,user INTEGER,expires REAL);
@@ -233,14 +171,14 @@ def user(c):
 def profile(c, *, saved=False):
     p = Profile.model_validate_json(user(c)["profile"])
     if not saved:
-        row = c.execute("SELECT amount FROM order_budgets WHERE \"user\"=?", (uid.get(),)).fetchone()
+        row = c.execute("SELECT amount FROM order_budgets WHERE user=?", (uid.get(),)).fetchone()
         if row:
             p.budget = row["amount"]
     return p
 
 
 def reset_budget(c):
-    c.execute("DELETE FROM order_budgets WHERE \"user\"=?", (uid.get(),))
+    c.execute("DELETE FROM order_budgets WHERE user=?", (uid.get(),))
 
 
 def check(ok, msg):
@@ -349,7 +287,7 @@ def ticket(c, b, second=False):
     expiry = time.time() + 300
     c.execute(
         "UPDATE users SET ticket=?,expires=?,second=?,snapshot=?,chat=? WHERE id=?",
-        (key, expiry, int(second), b.model_dump_json(), "{}", uid.get()),
+        (key, expiry, second, b.model_dump_json(), "{}", uid.get()),
     )
     return Preview(
         **b.model_dump(),
@@ -361,7 +299,7 @@ def ticket(c, b, second=False):
 
 def order(c, key=None):
     row = c.execute(
-        "SELECT * FROM orders WHERE \"user\"=? AND (CAST(? AS TEXT) IS NULL OR id=?) ORDER BY created DESC LIMIT 1",
+        "SELECT * FROM orders WHERE user=? AND (? IS NULL OR id=?) ORDER BY created DESC LIMIT 1",
         (uid.get(), key, key),
     ).fetchone()
     check(row, "No matching order.")
