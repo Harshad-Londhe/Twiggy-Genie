@@ -5,6 +5,8 @@ import json
 import os
 import secrets
 import sqlite3
+import psycopg
+from commerce import DatabaseUnavailable
 import time
 from contextlib import asynccontextmanager
 from typing import Annotated, Literal
@@ -38,12 +40,16 @@ from commerce import (
 from genie import respond
 
 origin = (os.getenv("PUBLIC_ORIGIN") or os.getenv("RENDER_EXTERNAL_URL", "")).rstrip("/")
+hosts = {os.getenv(key, "") for key in ("VERCEL_URL","VERCEL_PROJECT_PRODUCTION_URL","VERCEL_BRANCH_URL")}
+hosts.discard("")
+if origin:
+    hosts.add(origin.split("://")[-1])
 security = TransportSecuritySettings(
     enable_dns_rebinding_protection=True,
     allowed_hosts=["127.0.0.1:*", "localhost:*", "[::1]:*"]
-    + ([origin.split("://")[-1]] if origin else []),
+    + sorted(hosts),
     allowed_origins=["http://localhost:*", "http://127.0.0.1:*"]
-    + ([origin] if origin else []),
+    + ["https://" + host for host in hosts] + ([origin] if origin else []),
 )
 mcp = FastMCP(
     "Twiggy",
@@ -204,7 +210,7 @@ def place_order(confirmation_id: str) -> Placement:
             )
         key = secrets.token_hex(8)
         c.execute(
-            "INSERT INTO orders(id,user,created,contents) VALUES(?,?,?,?)",
+            "INSERT INTO orders(id,\"user\",created,contents) VALUES(?,?,?,?)",
             (key, uid.get(), time.time(), u["snapshot"]),
         )
         c.execute(
@@ -230,7 +236,7 @@ def cancel_order(order_id: str) -> Order:
             "Cancellation window closed.",
         )
         c.execute(
-            "UPDATE orders SET cancelled=1 WHERE id=? AND user=?", (order_id, uid.get())
+            "UPDATE orders SET cancelled=1 WHERE id=? AND \"user\"=?", (order_id, uid.get())
         )
         return order(c, order_id)
 
@@ -265,10 +271,10 @@ def signup(body: Signup):
     with db() as c:
         try:
             i = c.execute(
-                "INSERT INTO users(email,password,profile) VALUES(?,?,?)",
+                "INSERT INTO users(email,password,profile) VALUES(?,?,?) RETURNING id",
                 (body.email.lower(), hashed, body.profile.model_dump_json()),
-            ).lastrowid
-        except sqlite3.IntegrityError:
+            ).fetchone()["id"]
+        except (sqlite3.IntegrityError, psycopg.errors.UniqueViolation):
             raise HTTPException(409, "Email already registered.")
         return issue(c, i)
 
@@ -297,13 +303,19 @@ def evaluate(body: Profile):
         return issue(
             c,
             c.execute(
-                "INSERT INTO users(profile) VALUES(?)", (body.model_dump_json(),)
-            ).lastrowid,
+                "INSERT INTO users(profile) VALUES(?) RETURNING id", (body.model_dump_json(),)
+            ).fetchone()["id"],
         )
 
 
 @app.middleware("http")
 async def auth(req: Request, call_next):
+    try:
+        return await authenticated(req, call_next)
+    except DatabaseUnavailable:
+        return JSONResponse({"detail": "Database unavailable. Check the deployment database configuration."},503,headers={"Cache-Control":"no-store"})
+
+async def authenticated(req: Request, call_next):
     path = req.url.path
     if path not in (
         "/",
@@ -318,7 +330,7 @@ async def auth(req: Request, call_next):
         scheme, _, token = req.headers.get("authorization", "").partition(" ")
         with db() as c:
             s = c.execute(
-                "SELECT user FROM sessions WHERE hash=? AND expires>?",
+                "SELECT \"user\" FROM sessions WHERE hash=? AND expires>?",
                 (digest(token), time.time()),
             ).fetchone()
         if scheme.lower() != "bearer" or not s:
@@ -327,7 +339,7 @@ async def auth(req: Request, call_next):
                 401,
                 headers={"WWW-Authenticate": "Bearer"},
             )
-        uid.set(s[0])
+        uid.set(s["user"])
         req.state.token = token
     response = await call_next(req)
     response.headers["Cache-Control"] = "no-store"
@@ -341,6 +353,8 @@ async def invalid(req, e):
 
 @app.get("/health")
 def health():
+    with db() as c:
+        c.execute("SELECT id FROM users LIMIT 1")
     return {"status": "ok"}
 
 
@@ -410,7 +424,7 @@ class Message(BaseModel):
 @app.post("/api/chat")
 async def chat(body: Message, req: Request):
     return StreamingResponse(
-        respond(body.message, req.state.token),
+        respond(body.message, req.state.token, app),
         media_type="application/x-ndjson",
         headers={"X-Accel-Buffering": "no"},
     )

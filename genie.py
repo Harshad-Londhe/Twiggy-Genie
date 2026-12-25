@@ -3,7 +3,6 @@
 import asyncio
 import difflib
 import json
-import os
 import re
 from decimal import Decimal
 
@@ -13,7 +12,7 @@ from mcp.client.streamable_http import streamable_http_client
 
 from commerce import allergens, cart, db, dishes, profile, restaurants, safe, travel, uid, user
 
-URL = os.getenv("MCP_URL", "http://127.0.0.1:" + os.getenv("PORT", "8000") + "/mcp")
+URL = "http://127.0.0.1:8000/mcp"
 numbers = {
     "one": 1,
     "two": 2,
@@ -228,7 +227,7 @@ async def plan(text, call):
                     f"Your cart already costs ₹{total}. Remove items or clear the cart "
                     f"before setting a ₹{amount} budget."
                 )
-            c.execute("INSERT OR REPLACE INTO order_budgets VALUES(?,?)", (uid.get(), amount))
+            c.execute("INSERT INTO order_budgets VALUES(?,?) ON CONFLICT(\"user\") DO UPDATE SET amount=excluded.amount", (uid.get(), amount))
         p = profile(c)
     f = state.get("filters", {})
     f.pop("max_price", None)
@@ -634,12 +633,14 @@ async def plan(text, call):
     )
 
 
-async def respond(text, token):
+async def respond(text, token, app):
     queue = asyncio.Queue()
 
     async def run():
         try:
             async with httpx.AsyncClient(
+                # In-process HTTP still goes through /mcp and bearer middleware.
+                transport=httpx.ASGITransport(app=app),
                 headers={"Authorization": "Bearer " + token},
                 timeout=30,
                 trust_env=False,

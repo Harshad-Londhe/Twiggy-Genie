@@ -206,9 +206,10 @@ class ContractAuth(unittest.TestCase):
         c, _, _ = fresh()
         self.addCleanup(c.close)
         email = secrets.token_hex(6) + "@example.com"
+        password = secrets.token_urlsafe(18)
         signup = {
             "email": email,
-            "password": "supersecret",
+            "password": password,
             "profile": {
                 "city": "Pune", "address": "42 MG Road", "lat": 18.52, "lng": 73.857,
                 "diet": "jain", "allergens": ["peanut"], "budget": 450,
@@ -220,8 +221,8 @@ class ContractAuth(unittest.TestCase):
         p = c.get("/api/profile").json()
         self.assertEqual((p["address"], p["diet"], p["budget"]), ("42 MG Road", "jain", 450))
         self.assertEqual(p["allergens"], ["peanut"])
-        self.assertEqual(c.post("/api/login", json={"email": email, "password": "wrongpassword"}).status_code, 401)
-        r = c.post("/api/login", json={"email": email, "password": "supersecret"})
+        self.assertEqual(c.post("/api/login", json={"email": email, "password": secrets.token_urlsafe(18)}).status_code, 401)
+        r = c.post("/api/login", json={"email": email, "password": password})
         self.assertEqual(r.status_code, 200)
         c.headers["Authorization"] = "Bearer " + r.json()["token"]
         dish = next(
@@ -239,19 +240,25 @@ class ContractAuth(unittest.TestCase):
 
     def test_password_not_stored_plaintext(self):
         db_path = os.getenv("DATABASE", "twiggy.db")
-        if not os.path.exists(db_path):
+        if not os.getenv("DATABASE_URL") and not os.path.exists(db_path):
             self.skipTest("no local DB file")
         c, _, _ = fresh()
         self.addCleanup(c.close)
         email = secrets.token_hex(6) + "@example.com"
+        password = secrets.token_urlsafe(18)
         c.post("/api/signup", json={
-            "email": email, "password": "supersecret",
+            "email": email, "password": password,
             "profile": {"city": "Pune"},
         }).raise_for_status()
-        with sqlite3.connect(db_path) as conn:
+        if os.getenv("DATABASE_URL"):
+            import psycopg
+            with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
+                row = conn.execute("SELECT password FROM twiggy.users WHERE email=%s", (email,)).fetchone()
+        else:
+          with sqlite3.connect(db_path) as conn:
             row = conn.execute("SELECT password FROM users WHERE email=?", (email,)).fetchone()
         self.assertIsNotNone(row)
-        self.assertNotIn("supersecret", row[0])
+        self.assertNotIn(password, row[0])
         self.assertGreaterEqual(len(row[0]), 96)
 
 
