@@ -737,6 +737,7 @@
             <div id="micLevel" role="meter" aria-label="Microphone input level" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
             <button id="micTest" type="button" aria-pressed="false">Test mic</button>
           </div>
+          <small id="connection" role="status">Connecting to Genie…</small>
           <small id="voiceStatus" role="status"></small>
           <small
             >Genie always asks before placing your order. · Demo orders
@@ -896,6 +897,7 @@
       let token = sessionStorage.token || "",
         p,
         mode,
+        ready = false,
         busy = false,
         voice = false,
         watcher;
@@ -903,16 +905,23 @@
         let r = await fetch("/api/" + path, {
           method,
           headers: {
-            Authorization: "Bearer " + token,
+            ...(token ? { Authorization: "Bearer " + token } : {}),
             "Content-Type": "application/json",
           },
           body: body ? JSON.stringify(body) : undefined,
         });
-        if (!r.ok) {
-          let d = (await r.json()).detail;
-          throw Error(Array.isArray(d) ? d[0].msg : d || "Request failed");
-        }
-        return path == "chat" || path == "events" ? r : r.json();
+        const type = r.headers.get("content-type") || "";
+        const stream = path === "chat" ? "application/x-ndjson" :
+          path === "events" ? "text/event-stream" : null;
+        if (r.ok && stream && type.includes(stream)) return r;
+        const data = type.includes("application/json") ? await r.json().catch(() => null) : null;
+        if (r.ok && !stream && data !== null) return data;
+        const detail = data?.detail;
+        const error = new Error(typeof detail === "string" ? detail :
+          Array.isArray(detail) && detail[0]?.msg ? detail[0].msg :
+          `Genie couldn't complete the request (HTTP ${r.status}). Please retry.`);
+        error.sessionExpired = r.status === 401 && detail === "Sign in required";
+        throw error;
       }
       function settings(m = "profile") {
         mode = m;
@@ -1110,7 +1119,7 @@
         });
       }
       async function submitText(t) {
-        if (busy || !t.trim()) return;
+        if (!ready || busy || !t.trim()) return;
         stopListening();
         stopReading();
         voiceStatus("");
@@ -1161,8 +1170,15 @@
           lastReply = result.message;
           if (voice) readReply(lastReply);
           await refresh();
-          if (result.kind == "placed") watch();
+          if (result.kind == "placed") startTracking();
         } catch (e) {
+          if (!calls.length) trace.remove();
+          if (e.sessionExpired) {
+            setReady(false);
+            bubble.textContent = "Your session expired. Reload to start a new guest session or sign back in.";
+            btn(chat, "primary", "Reload", () => location.reload());
+            return;
+          }
           bubble.textContent =
             e instanceof TypeError
               ? "Could not reach Genie. Check that the server is running, then try again."
@@ -1171,7 +1187,7 @@
           busy = false;
           $("mic").disabled = false;
           $("micTest").disabled = false;
-          $("send").disabled = false;
+          $("send").disabled = !ready;
           bottom();
         }
       }
@@ -1460,24 +1476,31 @@
             "Could not open the microphone. Check your input device and retry.");
         }
       }
+      function startTracking() {
+        watch().catch(() => voiceStatus("Live tracking unavailable. Ask Genie for order status."));
+      }
+      function setReady(value) {
+        ready = value;
+        $("send").disabled = !value;
+        for (const section of document.querySelectorAll("header, #compose, #cards, aside, #home"))
+          section.inert = !value;
+      }
       async function init() {
-        if (!token) {
-          sessionStorage.token = token = (
-            await api("eval/token", {
-              city: "Bengaluru",
-              diet: "veg",
-            })
-          ).token;
-        }
-        try {
-          p = await api("profile");
-        } catch (e) {
-          if (e.message == "Sign in required") {
-            sessionStorage.clear();
-            location.reload();
-            return;
+        if (token) {
+          try {
+            p = await api("profile");
+          } catch (e) {
+            if (!e.sessionExpired) throw e;
+            sessionStorage.removeItem("token");
+            sessionStorage.removeItem("email");
+            token = "";
           }
-          throw e;
+        }
+        if (!token) {
+          const guest = await api("eval/token", { city: "Bengaluru", diet: "veg" });
+          if (!guest.token) throw Error("Guest login failed. Please retry.");
+          sessionStorage.token = token = guest.token;
+          p = await api("profile");
         }
         $("locationBtn").innerHTML =
           icon("pin", 18) + p.city + icon("down", 15);
@@ -1491,11 +1514,20 @@
           el($("tags"), "span", "tag", x);
         el($("tags"), "span", "tag", "").id = "orderBudget";
         await refresh();
-        watch();
+        setReady(true);
+        startTracking();
       }
+      setReady(false);
+      const wakeTimer = setTimeout(() => {
+        $("connection").textContent = "Genie is waking up. This can take about a minute…";
+      }, 2500);
       init().catch((e) => {
         show();
         el($("chat"), "p", "", e.message);
+        btn($("chat"), "primary", "Retry connection", () => location.reload());
+      }).finally(() => {
+        clearTimeout(wakeTimer);
+        $("connection").hidden = true;
       });
     </script>
   </body>

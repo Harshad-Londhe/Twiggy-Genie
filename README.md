@@ -2,6 +2,8 @@
 
 [Live demo](https://twiggy-genie-do4g.onrender.com/) · [API docs](https://twiggy-genie-do4g.onrender.com/docs) · [Health check](https://twiggy-genie-do4g.onrender.com/health)
 
+[Cloudflare demo](https://twiggy-genie.harshadlondhe2004.workers.dev/) · [Cloudflare health check](https://twiggy-genie.harshadlondhe2004.workers.dev/health)
+
 **Hosted MCP endpoint:** `https://twiggy-genie-do4g.onrender.com/mcp` (Streamable HTTP). Obtain a fresh bearer token with `POST https://twiggy-genie-do4g.onrender.com/api/eval/token`. The free instance can take about a minute to wake after inactivity.
 
 A runnable food ordering simulator with 120 restaurants, 3,000 dishes, six cities, a bearer-authenticated Streamable HTTP MCP endpoint and a streaming web chat. Python 3.12, FastAPI, official MCP SDK, SQLite and browser JavaScript. Genie uses deterministic tool planning without a model key. All orders are simulated.
@@ -57,6 +59,12 @@ Try “Order something spicy under ₹300 in 30 minutes, no peanuts, I'm vegetar
 For a temporary Render demo, push `render.yaml` and the Dockerfile to GitHub, then select **New → Blueprint** in the [Render dashboard](https://dashboard.render.com/), connect the repository and review the Free web service before deploying. The health check is `/health`. Render supplies `RENDER_EXTERNAL_URL` for MCP host validation. For a custom domain set `PUBLIC_ORIGIN` to the exact HTTPS origin without a path. Keep the internal MCP connection on loopback.
 
 Open the assigned HTTPS URL in a private window. Check `/health`, try a suggestion, pick an option and verify the cart before confirming. Use the same host for `/api/eval/token` and `/mcp` in the Inspector commands. [Render Free](https://render.com/docs/free) sleeps after 15 idle minutes and can take about a minute to wake. Its local SQLite accounts, tokens and orders disappear on sleep, restart or redeploy. For durable storage, run one instance with a writable persistent volume mounted at `/state`. Use disposable data and rate-limit public provisioning for any extended deployment.
+
+### Cloudflare Worker
+
+The Worker serves the bundled `index.html` and forwards `/health`, `/api/*`, `/mcp`, `/docs` and `/openapi.json` to the fixed Render backend in `worker.js`. Both URLs use the same backend and share its cold starts and SQLite storage limits. The page waits for guest authentication before enabling chat.
+
+Deploy from the repository root with `npx wrangler@4 login` and `npx wrangler@4 deploy --keep-vars`. Use the Worker configuration in `wrangler.jsonc`. A static-only upload will return empty 404s for the APIs. For testing through the Worker, set the base URL below to `https://twiggy-genie.harshadlondhe2004.workers.dev`.
 
 ## Test token and MCP Inspector
 
